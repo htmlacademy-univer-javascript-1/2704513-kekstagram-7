@@ -20,4 +20,9 @@ const renderPhotos = (photos) => {
   PICTURES_CONTAINER.appendChild(fragment);
 };
 
-export { renderPhotos };
+const clearPhotos = () => {
+  const existingPictures = PICTURES_CONTAINER.querySelectorAll('.picture');
+  existingPictures.forEach((picture) => picture.remove());
+};
+
+export { renderPhotos, clearPhotos };

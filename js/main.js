@@ -1,12 +1,14 @@
 import { getData } from './api.js';
 import { renderPhotos } from './render.js';
 import { openBigPicture, onDocumentKeydown } from './big-picture.js';
+import { showFilters } from './filter.js';
 
 const picturesContainer = document.querySelector('.pictures');
 
 getData()
   .then((photos) => {
     renderPhotos(photos);
+    showFilters(photos);
 
     picturesContainer.addEventListener('click', (evt) => {
       const pictureElement = evt.target.closest('.picture');
