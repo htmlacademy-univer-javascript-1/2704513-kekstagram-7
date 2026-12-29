@@ -10,10 +10,15 @@ const CLOSE_BUTTON = BIG_PICTURE.querySelector('.big-picture__cancel');
 
 const COMMENT_TEMPLATE = document.querySelector('.social__comment');
 
-const renderComments = (comments) => {
-  const fragment = document.createDocumentFragment();
+const COMMENTS_PER_PAGE = 5;
+let currentComments = [];
+let shownCommentsCount = 0;
 
-  comments.forEach((comment) => {
+const renderComments = () => {
+  const fragment = document.createDocumentFragment();
+  const nextComments = currentComments.slice(shownCommentsCount, shownCommentsCount + COMMENTS_PER_PAGE);
+
+  nextComments.forEach((comment) => {
     const commentElement = COMMENT_TEMPLATE.cloneNode(true);
     const img = commentElement.querySelector('.social__picture');
 
@@ -24,8 +29,16 @@ const renderComments = (comments) => {
     fragment.appendChild(commentElement);
   });
 
-  SOCIAL_COMMENTS.innerHTML = '';
   SOCIAL_COMMENTS.appendChild(fragment);
+  shownCommentsCount += nextComments.length;
+
+  COMMENT_COUNT_BLOCK.textContent = `${shownCommentsCount} из ${currentComments.length} комментариев`;
+
+  if (shownCommentsCount >= currentComments.length) {
+    COMMENTS_LOADER.classList.add('hidden');
+  } else {
+    COMMENTS_LOADER.classList.remove('hidden');
+  }
 };
 
 const openBigPicture = (photo) => {
@@ -35,10 +48,11 @@ const openBigPicture = (photo) => {
   COMMENTS_COUNT.textContent = photo.comments.length;
   SOCIAL_CAPTION.textContent = photo.description;
 
-  renderComments(photo.comments);
+  currentComments = photo.comments.slice();
+  shownCommentsCount = 0;
+  SOCIAL_COMMENTS.innerHTML = '';
 
-  COMMENT_COUNT_BLOCK.classList.add('hidden');
-  COMMENTS_LOADER.classList.add('hidden');
+  renderComments();
 
   BIG_PICTURE.classList.remove('hidden');
   document.body.classList.add('modal-open');
@@ -62,6 +76,11 @@ const onBigPictureCloseClick = () => {
   document.removeEventListener('keydown', onDocumentKeydown);
 };
 
+const onCommentsLoaderClick = () => {
+  renderComments();
+};
+
 CLOSE_BUTTON.addEventListener('click', onBigPictureCloseClick);
+COMMENTS_LOADER.addEventListener('click', onCommentsLoaderClick);
 
 export { openBigPicture, closeBigPicture, onDocumentKeydown };
