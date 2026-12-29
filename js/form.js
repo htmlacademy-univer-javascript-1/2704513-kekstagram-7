@@ -1,3 +1,6 @@
+import { sendData } from './api.js';
+import { showSuccessMessage, showErrorMessage } from './messages.js';
+
 const MAX_HASHTAGS = 5;
 const MAX_HASHTAG_LENGTH = 20;
 const MAX_COMMENT_LENGTH = 140;
@@ -8,6 +11,7 @@ const cancelButton = document.querySelector('#upload-cancel');
 const fileInput = document.querySelector('#upload-file');
 const hashtagsInput = form.querySelector('.text__hashtags');
 const descriptionInput = form.querySelector('.text__description');
+const submitButton = form.querySelector('.img-upload__submit');
 
 const pristine = new Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -53,19 +57,11 @@ const getHashtagsErrorMessage = (value) => {
   return '';
 };
 
-pristine.addValidator(
-  hashtagsInput,
-  isValidHashtags,
-  getHashtagsErrorMessage
-);
+pristine.addValidator(hashtagsInput, isValidHashtags, getHashtagsErrorMessage);
 
 const isValidComment = (value) => value.length <= MAX_COMMENT_LENGTH;
 
-pristine.addValidator(
-  descriptionInput,
-  isValidComment,
-  `Комментарий не может быть длиннее ${MAX_COMMENT_LENGTH} символов`
-);
+pristine.addValidator(descriptionInput, isValidComment, `Комментарий не может быть длиннее ${MAX_COMMENT_LENGTH} символов`);
 
 function onDocumentKeydown(evt) {
   if (evt.key === 'Escape' && !evt.target.matches('input, textarea')) {
@@ -98,7 +94,23 @@ fileInput.addEventListener('change', () => {
 });
 
 form.addEventListener('submit', (evt) => {
+  evt.preventDefault();
+
   if (!pristine.validate()) {
-    evt.preventDefault();
+    return;
   }
+
+  submitButton.disabled = true;
+
+  sendData(new FormData(form))
+    .then(() => {
+      closeForm();
+      showSuccessMessage();
+    })
+    .catch(() => {
+      showErrorMessage();
+    })
+    .finally(() => {
+      submitButton.disabled = false;
+    });
 });
