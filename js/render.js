@@ -1,7 +1,7 @@
 const PICTURES_CONTAINER = document.querySelector('.pictures');
 const PICTURE_TEMPLATE = document.querySelector('#picture').content.querySelector('.picture');
 
-const renderPhotos = function (photos) {
+const renderPhotos = (photos) => {
   const fragment = document.createDocumentFragment();
 
   photos.forEach((photo) => {
@@ -12,6 +12,7 @@ const renderPhotos = function (photos) {
     img.alt = photo.description;
     pictureElement.querySelector('.picture__likes').textContent = photo.likes;
     pictureElement.querySelector('.picture__comments').textContent = photo.comments.length;
+    pictureElement.dataset.photoId = photo.id;
 
     fragment.appendChild(pictureElement);
   });
