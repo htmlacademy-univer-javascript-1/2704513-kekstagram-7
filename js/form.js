@@ -88,10 +88,28 @@ function openForm() {
 cancelButton.addEventListener('click', closeForm);
 
 fileInput.addEventListener('change', () => {
-  if (fileInput.files.length > 0) {
-    openForm();
+  const file = fileInput.files[0];
+  if (!file) {
+    return;
   }
+
+  const previewImg = document.querySelector('.img-upload__preview img');
+  previewImg.src = URL.createObjectURL(file);
+  previewImg.style.transform = 'scale(1)';
+  previewImg.style.filter = 'none';
+
+  const scaleValue = document.querySelector('.scale__control--value');
+  scaleValue.value = '100%';
+
+  const noneRadio = document.querySelector('.effects__radio[value="none"]');
+  if (noneRadio) {
+    noneRadio.checked = true;
+    noneRadio.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  openForm();
 });
+
 
 form.addEventListener('submit', (evt) => {
   evt.preventDefault();
